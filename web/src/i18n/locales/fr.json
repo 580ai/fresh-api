@@ -6151,6 +6151,9 @@
     "Sidebar collapsed by default for new users": "Barre latérale masquée par défaut pour les nouveaux utilisateurs",
     "Frontend": "Interface",
     "Dashboard frontend": "Interface du tableau de bord",
+    "New frontend": "New frontend",
+    "Classic frontend": "Classic frontend",
+    "Switching reloads the page. Classic is the retained dashboard; the new frontend is the upstream SPA.": "Switching reloads the page. Classic is the retained dashboard; the new frontend is the upstream SPA.",
     "Sidebar modules": "Modules de la barre latérale",
     "Sidebar Personal Settings": "Paramètres personnels de la barre latérale",
     "Sign in": "Se connecter",
@@ -7797,6 +7800,19 @@
     "Zhipu": "Zhipu",
     "Zhipu GLM": "Zhipu GLM",
     "Zhipu V4": "Zhipu V4",
-    "Zoom": "Zoom"
+    "Zoom": "Zoom",
+    "Used / Error / Amount": "Utilisé / Écart / Montant",
+    "Site used": "Utilisé sur ce site",
+    "Upstream used (raw)": "Utilisé en amont (brut)",
+    "Upstream adjusted": "Amont ajusté",
+    "Profit": "Profit",
+    "Loss": "Perte",
+    "Flat": "Neutre",
+    "Private": "Privé",
+    "Public": "Public",
+    "Unmarked": "Non marqué",
+    "Settlement amount": "Montant du règlement",
+    "No upstream data": "Aucune donnée amont",
+    "Unrecognized (use 1)": "Non reconnu (1 par défaut)"
   }
 }

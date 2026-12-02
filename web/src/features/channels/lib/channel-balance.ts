@@ -25,7 +25,11 @@ import {
 } from '@/lib/currency'
 import { formatNumber } from '@/lib/format'
 
-import type { ChannelBalanceResult, ChannelBalanceWindow } from '../types'
+import type {
+  Channel,
+  ChannelBalanceResult,
+  ChannelBalanceWindow,
+} from '../types'
 
 /**
  * A balance amount in the currency the upstream reports it in. A USD amount
@@ -88,4 +92,96 @@ export function formatChannelBalanceSummary(
     return i18next.t('{{percent}}% used', { percent })
   }
   return formatCurrencyFromUSD(usdBalance, options)
+}
+
+/**
+ * The reconciliation fields a channel name carries, fixed by position:
+ * `type-upstream-name-ratio-S/G-U<unit>-remark`. A missing segment keeps its
+ * slot, so later segments never shift. Ratio and unit drive the comparison
+ * with the upstream's own used quota.
+ */
+export type ChannelReconMeta = {
+  /** Third segment; null when it is not a positive number. */
+  ratio: number | null
+  /** Fourth segment: S = private settlement, G = public, null = unmarked. */
+  settlement: 'S' | 'G' | null
+  /** Quota per unit in ten-thousands from `U<number>`; defaults to ours (50). */
+  unit: number
+}
+
+const DEFAULT_UPSTREAM_UNIT_WAN = 50
+const SETTLEMENT_INDEX = 3
+const UNIT_INDEX = 4
+
+export function parseChannelReconMeta(
+  name: string | null | undefined
+): ChannelReconMeta {
+  const result: ChannelReconMeta = {
+    ratio: null,
+    settlement: null,
+    unit: DEFAULT_UPSTREAM_UNIT_WAN,
+  }
+  if (!name) return result
+
+  const parts = name.split('-')
+  const ratio = Number((parts[2] || '').trim())
+  if (Number.isFinite(ratio) && ratio > 0) result.ratio = ratio
+
+  const settlement = (parts[SETTLEMENT_INDEX] || '').trim().toUpperCase()
+  if (settlement === 'S' || settlement === 'G') result.settlement = settlement
+
+  const unitMatch = /^[Uu](\d+(?:\.\d+)?)$/.exec(
+    (parts[UNIT_INDEX] || '').trim()
+  )
+  if (unitMatch) {
+    const unit = Number(unitMatch[1])
+    if (Number.isFinite(unit) && unit > 0) result.unit = unit
+  }
+  return result
+}
+
+export type ChannelRecon = ChannelReconMeta & {
+  /** This site's used quota (ratio 1). */
+  local: number
+  /** The raw used quota the upstream reported. */
+  upstreamRaw: number
+  /** Upstream quota converted to this site's quota scale and divided by ratio. */
+  upstreamAdjusted: number
+  /** Upstream quota in USD, using the upstream's own unit price. */
+  upstreamUsd: number
+  /** upstreamAdjusted − local; positive loses money. */
+  error: number
+  /** local − upstreamAdjusted. */
+  profit: number
+  /** profit / local; null when nothing was used here. */
+  profitRate: number | null
+  /** local × ratio: what the upstream settles. */
+  amount: number
+  hasUpstream: boolean
+}
+
+export function computeChannelRecon(
+  channel: Pick<Channel, 'name' | 'used_quota' | 'upstream_used_quota'>
+): ChannelRecon {
+  const local = channel.used_quota || 0
+  const upstreamRaw = channel.upstream_used_quota || 0
+  const meta = parseChannelReconMeta(channel.name)
+  const ratio = meta.ratio ?? 1
+  const unit = meta.unit
+  // Upstream quota → this site's quota: × our unit price / theirs.
+  const upstreamLocal = (upstreamRaw * DEFAULT_UPSTREAM_UNIT_WAN) / unit
+  const upstreamAdjusted = upstreamLocal / ratio
+  const profit = local - upstreamAdjusted
+  return {
+    ...meta,
+    local,
+    upstreamRaw,
+    upstreamAdjusted,
+    upstreamUsd: upstreamRaw / (unit * 10000),
+    error: upstreamAdjusted - local,
+    profit,
+    profitRate: local > 0 ? profit / local : null,
+    amount: local * ratio,
+    hasUpstream: upstreamRaw > 0,
+  }
 }

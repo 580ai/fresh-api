@@ -96,6 +96,7 @@ import {
 import { parseUpstreamUpdateMeta } from '../lib/upstream-update-utils'
 import type { Channel } from '../types'
 import { ChannelBalanceDetails } from './channel-balance-details'
+import { ChannelReconBadges } from './channel-recon-badges'
 import { ChannelRowActionsLayoutContext } from './channel-row-actions-context'
 import { TaskPluginChannelBadge } from './channel-type-badge'
 import { useChannels } from './channels-provider'
@@ -559,6 +560,7 @@ export function BalanceCell({ channel }: { channel: Channel }) {
     if (usedPercent >= 90) remainingBadgeVariant = 'danger'
   }
   const balanceClickable = !isInferenceChannel && balanceQueryable
+  const balanceQueryHint = balanceClickable && channel.type !== 57
   const remainingBadge = (
     <StatusBadge
       label={remainingBadgeLabel}
@@ -571,58 +573,81 @@ export function BalanceCell({ channel }: { channel: Channel }) {
       onClick={balanceClickable ? handleClickUpdate : undefined}
     />
   )
-  const balanceQueryHint = balanceClickable && channel.type !== 57
+
+  // Both views show the classic 已用/误差/金额 reconciliation in place of
+  // Used / Remaining; channels with their own entry badge keep it, and task
+  // plugin channels keep the balance their plugin reports.
+  let badges = (
+    <div className='-ml-1.5 flex items-center gap-1'>
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <StatusBadge
+              label={sensitiveVisible ? usedDisplay : SENSITIVE_MASK}
+              variant='neutral'
+              size='sm'
+              copyable={false}
+              showDot={false}
+              className='cursor-help'
+            />
+          }
+        />
+        <TooltipContent>
+          <p>{sensitiveVisible ? usedLabel : maskedUsedLabel}</p>
+        </TooltipContent>
+      </Tooltip>
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            isInferenceChannel ? (
+              <Button
+                variant='ghost'
+                size='sm'
+                className='h-auto rounded-full p-0'
+                aria-haspopup='dialog'
+                onClick={handleClickUpdate}
+              >
+                {remainingBadge}
+              </Button>
+            ) : (
+              remainingBadge
+            )
+          }
+        />
+        <TooltipContent className='flex-col items-start'>
+          <p>{remainingTooltipLabel}</p>
+          {sensitiveVisible && balanceQueryHint && (
+            <ChannelBalanceDetails
+              result={detail}
+              updatedTime={channel.balance_updated_time}
+            />
+          )}
+          {balanceQueryHint && <p>{t('Click to update balance')}</p>}
+        </TooltipContent>
+      </Tooltip>
+    </div>
+  )
+  if (
+    channel.type !== 57 &&
+    channel.type !== CHANNEL_TYPE_TASK_PLUGIN &&
+    !isInferenceChannel
+  ) {
+    badges = (
+      <ChannelReconBadges
+        channel={channel}
+        sensitiveVisible={sensitiveVisible}
+        isUpdating={isUpdating}
+        showSymbol={layout !== 'card'}
+        onClick={balanceClickable ? handleClickUpdate : undefined}
+        balanceDetail={detail}
+        balanceUpdatedTime={channel.balance_updated_time}
+      />
+    )
+  }
 
   return (
     <TooltipProvider>
-      <div className='-ml-1.5 flex items-center gap-1'>
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <StatusBadge
-                label={sensitiveVisible ? usedDisplay : SENSITIVE_MASK}
-                variant='neutral'
-                size='sm'
-                copyable={false}
-                showDot={false}
-                className='cursor-help'
-              />
-            }
-          />
-          <TooltipContent>
-            <p>{sensitiveVisible ? usedLabel : maskedUsedLabel}</p>
-          </TooltipContent>
-        </Tooltip>
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              isInferenceChannel ? (
-                <Button
-                  variant='ghost'
-                  size='sm'
-                  className='h-auto rounded-full p-0'
-                  aria-haspopup='dialog'
-                  onClick={handleClickUpdate}
-                >
-                  {remainingBadge}
-                </Button>
-              ) : (
-                remainingBadge
-              )
-            }
-          />
-          <TooltipContent className='flex-col items-start'>
-            <p>{remainingTooltipLabel}</p>
-            {sensitiveVisible && balanceQueryHint && (
-              <ChannelBalanceDetails
-                result={detail}
-                updatedTime={channel.balance_updated_time}
-              />
-            )}
-            {balanceQueryHint && <p>{t('Click to update balance')}</p>}
-          </TooltipContent>
-        </Tooltip>
-      </div>
+      {badges}
 
       <CodexUsageDialog
         open={codexUsageOpen}
@@ -1223,10 +1248,10 @@ export function useChannelsColumns(
         enableSorting: false,
       },
 
-      // Balance column (Used/Remaining)
+      // Balance column (Used/Error/Amount)
       {
         accessorKey: 'balance',
-        header: t('Used / Remaining'),
+        header: t('Used / Error / Amount'),
         cell: ({ row }) => <BalanceCell channel={row.original} />,
         size: 180,
       },

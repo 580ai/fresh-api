@@ -7800,6 +7800,19 @@
     "Zhipu": "Zhipu",
     "Zhipu GLM": "Zhipu GLM",
     "Zhipu V4": "Zhipu V4",
-    "Zoom": "Zoom"
+    "Zoom": "Zoom",
+    "Used / Error / Amount": "Used / Error / Amount",
+    "Site used": "Site used",
+    "Upstream used (raw)": "Upstream used (raw)",
+    "Upstream adjusted": "Upstream adjusted",
+    "Profit": "Profit",
+    "Loss": "Loss",
+    "Flat": "Flat",
+    "Private": "Private",
+    "Public": "Public",
+    "Unmarked": "Unmarked",
+    "Settlement amount": "Settlement amount",
+    "No upstream data": "No upstream data",
+    "Unrecognized (use 1)": "Unrecognized (use 1)"
   }
 }

@@ -6151,6 +6151,9 @@
     "Sidebar collapsed by default for new users": "Thanh bên được thu gọn theo mặc định đối với người dùng mới",
     "Frontend": "Giao diện",
     "Dashboard frontend": "Giao diện bảng điều khiển",
+    "New frontend": "New frontend",
+    "Classic frontend": "Classic frontend",
+    "Switching reloads the page. Classic is the retained dashboard; the new frontend is the upstream SPA.": "Switching reloads the page. Classic is the retained dashboard; the new frontend is the upstream SPA.",
     "Sidebar modules": "Mô-đun thanh bên",
     "Sidebar Personal Settings": "Cài đặt cá nhân thanh bên",
     "Sign in": "Đăng nhập",
@@ -7797,6 +7800,19 @@
     "Zhipu": "Zhipu",
     "Zhipu GLM": "Zhipu GLM",
     "Zhipu V4": "Zhipu V4",
-    "Zoom": "Zoom"
+    "Zoom": "Zoom",
+    "Used / Error / Amount": "Đã dùng / Sai lệch / Số tiền",
+    "Site used": "Đã dùng tại trang",
+    "Upstream used (raw)": "Đã dùng thượng nguồn (thô)",
+    "Upstream adjusted": "Thượng nguồn quy đổi",
+    "Profit": "Lợi nhuận",
+    "Loss": "Lỗ",
+    "Flat": "Cân bằng",
+    "Private": "Cá nhân",
+    "Public": "Doanh nghiệp",
+    "Unmarked": "Chưa đánh dấu",
+    "Settlement amount": "Số tiền thanh toán",
+    "No upstream data": "Không có dữ liệu thượng nguồn",
+    "Unrecognized (use 1)": "Không nhận diện (dùng 1)"
   }
 }

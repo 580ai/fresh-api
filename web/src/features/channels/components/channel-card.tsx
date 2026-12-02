@@ -23,7 +23,12 @@ import { useTranslation } from 'react-i18next'
 import { GroupBadge } from '@/components/group-badge'
 import { StatusBadgeTypeContext } from '@/components/status-badge'
 
-import { CHANNEL_STATUS } from '../constants'
+import {
+  CHANNEL_STATUS,
+  CHANNEL_TYPE_SGLANG,
+  CHANNEL_TYPE_TASK_PLUGIN,
+  CHANNEL_TYPE_VLLM,
+} from '../constants'
 import { isTagAggregateRow, parseGroupsList } from '../lib'
 import type { Channel } from '../types'
 import { ChannelRowActionsLayoutContext } from './channel-row-actions-context'
@@ -85,6 +90,15 @@ function ChannelCardComponent({
     (row.original.status !== CHANNEL_STATUS.ENABLED &&
       row.original.status !== CHANNEL_STATUS.MANUAL_DISABLED)
 
+  // Type 57, inference and task plugin channels show their own entry instead
+  // of the 已用/误差/金额 reconciliation.
+  const showsRecon =
+    !isTagRow &&
+    row.original.type !== 57 &&
+    row.original.type !== CHANNEL_TYPE_TASK_PLUGIN &&
+    row.original.type !== CHANNEL_TYPE_VLLM &&
+    row.original.type !== CHANNEL_TYPE_SGLANG
+
   return (
     <ChannelRowActionsLayoutContext.Provider value='card'>
       <div
@@ -131,7 +145,9 @@ function ChannelCardComponent({
             </div>
             <dl className='col-span-3 grid grid-cols-subgrid gap-y-1'>
               <div className='row-span-2 grid min-w-0 grid-rows-subgrid'>
-                <dt className={labelClass}>{t('Used / Remaining')}</dt>
+                <dt className={labelClass}>
+                  {t(showsRecon ? 'Used / Error / Amount' : 'Used / Remaining')}
+                </dt>
                 <dd className='min-w-0 text-sm tabular-nums [&_[data-slot=status-badge]]:!ml-0 [&>div]:ml-0 [&>div]:flex-wrap [&>div]:gap-x-3'>
                   {balanceCell ?? (
                     <span className='text-muted-foreground'>-</span>

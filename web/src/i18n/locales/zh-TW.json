@@ -7800,6 +7800,19 @@
     "Zhipu": "智譜",
     "Zhipu GLM": "智譜GLM",
     "Zhipu V4": "智譜 V4",
-    "Zoom": "縮放"
+    "Zoom": "縮放",
+    "Used / Error / Amount": "已用/誤差/金額",
+    "Site used": "本站已用",
+    "Upstream used (raw)": "上游已用(原始)",
+    "Upstream adjusted": "上游折算",
+    "Profit": "利潤",
+    "Loss": "虧",
+    "Flat": "持平",
+    "Private": "對私",
+    "Public": "對公",
+    "Unmarked": "未標註",
+    "Settlement amount": "結算金額",
+    "No upstream data": "暫無上游數據",
+    "Unrecognized (use 1)": "未識別(按1)"
   }
 }

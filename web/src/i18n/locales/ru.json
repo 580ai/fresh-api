@@ -6151,6 +6151,9 @@
     "Sidebar collapsed by default for new users": "Боковая панель свернута по умолчанию для новых пользователей",
     "Frontend": "Интерфейс",
     "Dashboard frontend": "Интерфейс панели",
+    "New frontend": "New frontend",
+    "Classic frontend": "Classic frontend",
+    "Switching reloads the page. Classic is the retained dashboard; the new frontend is the upstream SPA.": "Switching reloads the page. Classic is the retained dashboard; the new frontend is the upstream SPA.",
     "Sidebar modules": "Модули боковой панели",
     "Sidebar Personal Settings": "Личные настройки боковой панели",
     "Sign in": "Войти",
@@ -7797,6 +7800,19 @@
     "Zhipu": "Zhipu",
     "Zhipu GLM": "Zhipu GLM",
     "Zhipu V4": "Zhipu V4",
-    "Zoom": "Zoom"
+    "Zoom": "Zoom",
+    "Used / Error / Amount": "Использовано / Погрешность / Сумма",
+    "Site used": "Использовано на сайте",
+    "Upstream used (raw)": "Использовано на источнике (сырое)",
+    "Upstream adjusted": "Источник с коэффициентом",
+    "Profit": "Прибыль",
+    "Loss": "Убыток",
+    "Flat": "Без изменений",
+    "Private": "Частный",
+    "Public": "Публичный",
+    "Unmarked": "Не отмечено",
+    "Settlement amount": "Сумма расчёта",
+    "No upstream data": "Нет данных источника",
+    "Unrecognized (use 1)": "Не распознано (используется 1)"
   }
 }
