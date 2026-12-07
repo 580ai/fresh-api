@@ -33,12 +33,11 @@ const (
 var ErrSystemTaskLockLost = errors.New("system task lock lost")
 
 // SystemTask is one run of a background job, or one sync task (see
-// SyncTaskType). The (type, id) index answers "newest row of a type" without
-// reading older rows; every node asks it every few seconds.
+// SyncTaskType).
 type SystemTask struct {
-	ID        int64            `json:"id" gorm:"primary_key;index:,composite:type_id,priority:2"`
+	ID        int64            `json:"id" gorm:"primary_key"`
 	TaskID    string           `json:"task_id" gorm:"type:varchar(64);uniqueIndex"`
-	Type      string           `json:"type" gorm:"type:varchar(64);index:,composite:type_id,priority:1"`
+	Type      string           `json:"type" gorm:"type:varchar(64)"`
 	Status    SystemTaskStatus `json:"status" gorm:"type:varchar(32);index"`
 	ActiveKey *string          `json:"active_key,omitempty" gorm:"type:varchar(64);uniqueIndex"`
 	Payload   string           `json:"payload" gorm:"type:text"`
