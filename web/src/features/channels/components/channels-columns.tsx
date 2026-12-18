@@ -96,7 +96,7 @@ import {
 import { parseUpstreamUpdateMeta } from '../lib/upstream-update-utils'
 import type { Channel } from '../types'
 import { ChannelBalanceDetails } from './channel-balance-details'
-import { ChannelReconBadges } from './channel-recon-badges'
+import { ChannelReconBadges, ChannelReconHelp } from './channel-recon-badges'
 import { ChannelRowActionsLayoutContext } from './channel-row-actions-context'
 import { TaskPluginChannelBadge } from './channel-type-badge'
 import { useChannels } from './channels-provider'
@@ -638,6 +638,7 @@ export function BalanceCell({ channel }: { channel: Channel }) {
         sensitiveVisible={sensitiveVisible}
         isUpdating={isUpdating}
         showSymbol={layout !== 'card'}
+        nowrap={layout !== 'card'}
         onClick={balanceClickable ? handleClickUpdate : undefined}
         balanceDetail={detail}
         balanceUpdatedTime={channel.balance_updated_time}
@@ -1251,9 +1252,11 @@ export function useChannelsColumns(
       // Balance column (Used/Error/Amount)
       {
         accessorKey: 'balance',
-        header: t('Used / Error / Amount'),
+        header: () => (
+          <ChannelReconHelp>{t('Used / Error / Amount')}</ChannelReconHelp>
+        ),
         cell: ({ row }) => <BalanceCell channel={row.original} />,
-        size: 180,
+        size: 240,
       },
 
       // Response Time column

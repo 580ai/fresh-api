@@ -17,6 +17,11 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import {
+  flexRender,
+  getCoreRowModel,
+  useReactTable,
+} from '@tanstack/react-table'
 import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
@@ -27,8 +32,9 @@ import { useAuthStore } from '@/stores/auth-store'
 
 import type { TaskPluginOption } from '../../api'
 import { channelSchema } from '../../types'
+import { ChannelCard } from '../channel-card'
 import { ChannelRowActionsLayoutContext } from '../channel-row-actions-context'
-import { BalanceCell } from '../channels-columns'
+import { BalanceCell, useChannelsColumns } from '../channels-columns'
 import { ChannelsProvider } from '../channels-provider'
 
 const originalAuth = useAuthStore.getState().auth
@@ -78,6 +84,30 @@ function renderTableCell(channel: ReturnType<typeof reconChannel>) {
       </ChannelsProvider>
     </QueryClientProvider>
   )
+}
+
+function BalanceHeader(props: { channel: ReturnType<typeof reconChannel> }) {
+  const table = useReactTable({
+    data: [props.channel],
+    columns: useChannelsColumns({ enableSelection: false }),
+    getCoreRowModel: getCoreRowModel(),
+  })
+  const header = table
+    .getHeaderGroups()[0]
+    ?.headers.find((item) => item.column.id === 'balance')
+  return header
+    ? flexRender(header.column.columnDef.header, header.getContext())
+    : null
+}
+
+function CardView(props: { channel: ReturnType<typeof reconChannel> }) {
+  const table = useReactTable({
+    data: [props.channel],
+    columns: useChannelsColumns({ enableSelection: false }),
+    getCoreRowModel: getCoreRowModel(),
+  })
+  const row = table.getRowModel().rows[0]
+  return row ? <ChannelCard row={row} isSelected={false} /> : null
 }
 
 beforeEach(() => {
@@ -166,4 +196,64 @@ test('without upstream data the error is a dash and the tooltip says so', async 
       /^Settlement amount \(Unmarked\): \$0\.6 × 1 = \$0\.6$/
     )
   ).toBeVisible()
+})
+
+test('hovering the balance header explains the three values and the naming rule', async () => {
+  const user = userEvent.setup()
+  render(
+    <QueryClientProvider client={client}>
+      <ChannelsProvider>
+        <BalanceHeader channel={reconChannel()} />
+      </ChannelsProvider>
+    </QueryClientProvider>
+  )
+
+  await user.hover(screen.getByText('Used / Error / Amount'))
+
+  const explanation = await screen.findByText(/命名规范（位置固定）/)
+  expect(explanation).toBeVisible()
+  expect(explanation).toHaveTextContent('已用：本站消耗（1倍率）。')
+  expect(explanation).toHaveTextContent(
+    '省略某段时留空段占位，如 oaiaz-自家-2.5--U100-9/21'
+  )
+})
+
+test('hovering the card balance label explains the three values and the naming rule', async () => {
+  const user = userEvent.setup()
+  render(
+    <QueryClientProvider client={client}>
+      <ChannelsProvider>
+        <CardView channel={reconChannel()} />
+      </ChannelsProvider>
+    </QueryClientProvider>
+  )
+
+  await user.hover(screen.getByText('Used / Error / Amount'))
+
+  const explanation = await screen.findByText(/命名规范（位置固定）/)
+  expect(explanation).toBeVisible()
+  expect(explanation).toHaveTextContent('已用：本站消耗（1倍率）。')
+  expect(explanation).toHaveTextContent(
+    '省略某段时留空段占位，如 oaiaz-自家-2.5--U100-9/21'
+  )
+})
+
+test('the table keeps the three reconciliation values on one line', () => {
+  renderTableCell(reconChannel())
+
+  const group = screen
+    .getByText('$0.6')
+    .closest('[data-slot="status-badge"]')?.parentElement
+
+  expect(group).toHaveClass('flex-nowrap')
+})
+
+test('the card lets the three reconciliation values wrap', () => {
+  renderCardCell(reconChannel())
+
+  const group = screen
+    .getByText('0.6')
+    .closest('[data-slot="status-badge"]')?.parentElement
+
+  expect(group).toHaveClass('flex-wrap')
 })

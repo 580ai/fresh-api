@@ -16,6 +16,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { Info } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { StatusBadge } from '@/components/status-badge'
@@ -30,6 +32,7 @@ import {
   formatQuotaWithCurrency,
   type CurrencyFormatOptions,
 } from '@/lib/currency'
+import { cn } from '@/lib/utils'
 
 import { computeChannelRecon, type ChannelRecon } from '../lib/channel-balance'
 import type { Channel, ChannelBalanceDetail } from '../types'
@@ -41,6 +44,8 @@ type ChannelReconBadgesProps = {
   isUpdating: boolean
   /** Table cells spell out the currency symbol; cards keep them compact. */
   showSymbol?: boolean
+  /** Table cells keep all three values on one line; cards may wrap. */
+  nowrap?: boolean
   onClick?: () => void
   balanceDetail?: ChannelBalanceDetail | null
   /** Unix seconds of the last balance query; 0 when never queried. */
@@ -59,6 +64,35 @@ const fullQuotaOptions = {
   ...baseQuotaOptions,
   showSymbol: true,
 } as const
+
+/**
+ * Hover explanation for the 已用/误差/金额 column label. Shared by the table
+ * header and the card view label so both views explain the same rules.
+ */
+export function ChannelReconHelp(props: { children: ReactNode }) {
+  const { t } = useTranslation()
+  return (
+    <TooltipProvider>
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <span className='inline-flex cursor-help items-center gap-1'>
+              {props.children}
+              <Info className='h-3 w-3 opacity-60' />
+            </span>
+          }
+        />
+        <TooltipContent className='max-w-xs'>
+          <p className='whitespace-pre-line text-xs leading-relaxed'>
+            {t(
+              '已用：本站消耗（1倍率）。\n误差：上游已用×单位折算÷倍率 − 本站已用。>0 亏钱→红，≤0 赚钱→黑。\n金额：本站已用×倍率（折成上游结算额）。对私→红，对公/未标注→黑。\n命名规范（位置固定）：类型-上游名称-倍率-S/G-单位，之后再接任意备注（如日期）。\n第3段倍率；第4段 S=对私 / G=对公；第5段单位写成 U<数值>（上游 quota 单价，万），省略默认 U50（本站恒为 50w，即不折算），如 U100 表示 100w；第6段起忽略。\n省略某段时留空段占位，如 oaiaz-自家-2.5--U100-9/21，后面的段不会前移。\n悬停单元格可见上游原始已用、单位折算、利润与利润率。数据来自定时/批量核对。'
+            )}
+          </p>
+        </TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  )
+}
 
 function signedQuota(
   value: number,
@@ -94,11 +128,11 @@ export function ChannelReconBadges(props: ChannelReconBadgesProps) {
   const masked = SENSITIVE_MASK
   const badge = (
     <span
-      className={
-        props.onClick
-          ? 'inline-flex cursor-pointer flex-wrap items-center gap-1'
-          : 'inline-flex cursor-help flex-wrap items-center gap-1'
-      }
+      className={cn(
+        'inline-flex items-center gap-1',
+        props.nowrap ? 'flex-nowrap' : 'flex-wrap',
+        props.onClick ? 'cursor-pointer' : 'cursor-help'
+      )}
       onClick={props.onClick}
     >
       <StatusBadge

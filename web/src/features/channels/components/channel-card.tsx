@@ -32,6 +32,7 @@ import {
 import { isTagAggregateRow, parseGroupsList } from '../lib'
 import type { Channel } from '../types'
 import { ChannelRowActionsLayoutContext } from './channel-row-actions-context'
+import { ChannelReconHelp } from './channel-recon-badges'
 import { useChannels } from './channels-provider'
 
 const SENSITIVE_MASK = '••••'
@@ -146,7 +147,13 @@ function ChannelCardComponent({
             <dl className='col-span-3 grid grid-cols-subgrid gap-y-1'>
               <div className='row-span-2 grid min-w-0 grid-rows-subgrid'>
                 <dt className={labelClass}>
-                  {t(showsRecon ? 'Used / Error / Amount' : 'Used / Remaining')}
+                  {showsRecon ? (
+                    <ChannelReconHelp>
+                      {t('Used / Error / Amount')}
+                    </ChannelReconHelp>
+                  ) : (
+                    t('Used / Remaining')
+                  )}
                 </dt>
                 <dd className='min-w-0 text-sm tabular-nums [&_[data-slot=status-badge]]:!ml-0 [&>div]:ml-0 [&>div]:flex-wrap [&>div]:gap-x-3'>
                   {balanceCell ?? (
